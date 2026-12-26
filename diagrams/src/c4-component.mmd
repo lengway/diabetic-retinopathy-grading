@@ -1,0 +1,24 @@
+flowchart LR
+  W["Web page"]
+  subgraph API["API service (src/dr_assistant)"]
+    R["<b>api.py</b><br/>Routes, request_id,<br/>error answers, log"]
+    V["<b>validation.py</b><br/>Size, signature,<br/>pixel limit, decoding"]
+    G["<b>model.py: Grader</b><br/>Loads the bundle,<br/>builds the answer"]
+    P["<b>preprocessing.py</b><br/>Crop, pad, resize,<br/>normalise"]
+    N["<b>CNN + Grad-CAM</b><br/>EfficientNet-B0"]
+    M["<b>metrics.py</b><br/>Softmax with temperature,<br/>score p2+p3+p4"]
+  end
+  B[("Model bundle")]
+  subgraph OFF["Offline pipeline"]
+    X["<b>data.py, train.py,<br/>evaluate.py</b>"]
+  end
+  W -->|"file"| R
+  R -->|"bytes"| V
+  R -->|"RGB image"| G
+  G --> P
+  G --> N
+  G --> M
+  B --> G
+  X -->|"same code"| P
+  X -->|"same code"| M
+  X --> B

@@ -1,0 +1,14 @@
+flowchart LR
+  U["<b>User</b><br/>[Person]"]
+  subgraph SYS["DR Grading Assistant"]
+    W["<b>Web page</b><br/>[HTML, JavaScript]<br/>Upload form, states, result"]
+    API["<b>API service</b><br/>[Python, FastAPI, PyTorch]<br/>Checks the file, runs the model,<br/>returns JSON"]
+    B[("<b>Model bundle</b><br/>[Files: weights.pt, bundle.json]<br/>Weights, temperature, threshold,<br/>versions, checksum")]
+    T["<b>Training pipeline</b><br/>[Python scripts, offline]<br/>data, train, evaluate"]
+    D[("<b>Local data</b><br/>[ZIP, PNG cache, CSV]<br/>Never in Git, never in the service")]
+  end
+  U -->|"HTTP"| W
+  W -->|"POST /api/v1/predict<br/>multipart"| API
+  API -->|"reads at start,<br/>checks SHA-256"| B
+  T -->|"writes"| B
+  T -->|"reads"| D

@@ -1,0 +1,24 @@
+sequenceDiagram
+  actor U as User
+  participant W as Web page
+  participant A as api.py
+  participant V as validation.py
+  participant G as Grader
+  U->>W: choose file, press Analyse
+  W->>W: hide old result, disable button
+  W->>A: POST /api/v1/predict (image)
+  A->>V: first 20 MiB + 1 byte
+  alt file is not accepted
+    V-->>A: UploadError 413 / 415 / 422
+    A-->>W: error code, message, request_id
+    W-->>U: error text, no old result
+  else file is accepted
+    V-->>A: RGB image
+    A->>G: predict(image)
+    G->>G: crop, pad, resize to 384
+    G->>G: CNN logits, Grad-CAM
+    G->>G: softmax with T, compare score with threshold
+    G-->>A: grade, probabilities, flag, heatmap
+    A-->>W: 200, JSON with versions and request_id
+    W-->>U: grade, confidence, flag, heatmap, notice
+  end

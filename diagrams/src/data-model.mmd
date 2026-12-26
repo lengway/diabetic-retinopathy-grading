@@ -1,0 +1,40 @@
+classDiagram
+  direction LR
+  class ManifestRow {
+    image_id : string, key
+    label : 0..4
+    sha256 : string
+    phash : string
+    width, height : int
+    group : int
+    split : train / tune / calibration / test
+  }
+  class ModelBundle {
+    model_version : string, key
+    backbone : string
+    image_size : int
+    preprocessing_version : string
+    weights_sha256 : string
+    temperature : float
+    threshold : float
+    calibration_status : string
+  }
+  class Prediction {
+    request_id : string, key
+    grade : 0..4
+    probabilities : float[5]
+    confidence : float
+    referable_score, referable_threshold : float
+    referable_flag : bool
+    model_version : string
+    preprocessing_version : string
+    heatmap : PNG base64 or null
+    warnings : string[]
+  }
+  class ApiError {
+    code : string
+    message : string
+    request_id : string
+  }
+  ManifestRow "many" --> "1" ModelBundle : used to build
+  ModelBundle "1" --> "many" Prediction : produces

@@ -1,0 +1,12 @@
+flowchart LR
+  U["<b>Primary-care doctor / screening operator</b><br/>[Person]<br/>Uploads one image, reads the result"]
+  O["<b>Ophthalmologist</b><br/>[Person]<br/>Checks the grade and the heatmap"]
+  A["<b>Project author</b><br/>[Person]<br/>Trains and releases the model"]
+  S["<b>DR Grading Assistant</b><br/>[Software system]<br/>Grades one fundus image, 0 to 4,<br/>with confidence and heatmap"]
+  K["<b>APTOS 2019 on Kaggle</b><br/>[External system]<br/>Labelled images for training"]
+  E["<b>IDRiD, Messidor-2</b><br/>[External system]<br/>Images for external testing only"]
+  U -->|"image, HTTP"| S
+  S -->|"grade, flag, heatmap"| O
+  A -->|"model bundle"| S
+  K -->|"download, offline"| A
+  E -.->|"planned, sprint 7-8"| A

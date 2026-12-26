@@ -1,15 +1,23 @@
-# ADR-0002: Baseline architecture
+# ADR-0002: EfficientNet-B0 as the first model
 
-Дата: 20.10.2026. Статус: предложено, ожидает проверки реализацией. DIP-5.
+Status: Accepted for the baseline, 26 Dec 2026 (proposed 20 Oct 2026)
 
-## Решение
+## Context
 
-EfficientNet-B0; ResNet50 для сравнения.
+The first model must train on a laptop in hours, not days, and must be good enough to test the idea.
 
-## Причина
+## Options
 
-компактный baseline при ограниченных ресурсах. Альтернативы и первичные источники: ../technology-comparison.md.
+| Option | For | Against |
+| --- | --- | --- |
+| EfficientNet-B0 | About 4 million parameters, fast | Small lesions can disappear at 384 px |
+| ResNet50 | Well known, easy to compare | About 6 times more parameters |
+| RETFound | Pretrained on retinal images | Heavy, non-commercial licence, may have seen public test sets |
 
-## Последствия
+## Decision
 
-сравнивать при одинаковом split; не обещать превосходство до измерений. Пересмотр при отрицательном пробном запуске или ограничении бюджета. Решение не представляется согласованным руководителем.
+EfficientNet-B0 first, ResNet50 on the same split as a comparison.
+
+## Consequences
+
+RETFound stays an option for the thesis. The choice is checked again when both models have test results.
