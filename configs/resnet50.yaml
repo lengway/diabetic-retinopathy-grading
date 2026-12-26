@@ -1,0 +1,18 @@
+# Comparison model. Fixed before training, see docs/evaluation-protocol.md
+data:
+  zip: data/aptos2019/aptos2019-blindness-detection.zip
+  cache: data/cache384
+  manifest: data/manifest.csv        # local, contains labels, not committed
+  split_file: configs/aptos_split.csv  # committed, image ids and split only
+  phash_distance: 4                  # of 256 bits
+model:
+  backbone: resnet50
+  image_size: 384
+train:
+  epochs: 30
+  patience: 5
+  batch_size: 16
+  lr: 1.0e-4
+  weight_decay: 1.0e-4
+  seed: 42
+output: runs/resnet50_s42

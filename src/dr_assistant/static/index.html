@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DR Grading Assistant</title>
+<style>
+  body { font: 16px/1.5 system-ui, sans-serif; margin: 0 auto; max-width: 900px; padding: 16px; color: #1b2a36; background: #fff; }
+  .notice { border-left: 4px solid #b7791f; padding: 8px 12px; background: #fdf6e7; }
+  button { font: inherit; padding: 8px 16px; }
+  .error { color: #a61b1b; }
+  .result { display: flex; flex-wrap: wrap; gap: 24px; }
+  .result > div { flex: 1 1 300px; min-width: 0; }
+  img { max-width: 100%; }
+  table { border-collapse: collapse; }
+  td, th { text-align: left; padding: 2px 12px 2px 0; }
+  small { overflow-wrap: anywhere; }
+</style>
+</head>
+<body>
+<h1>DR Grading Assistant</h1>
+<p class="notice">Research prototype, not a medical device. The result is not a diagnosis, and a negative flag does not exclude other diseases.</p>
+<form id="form">
+  <p><label for="image">Fundus image (JPG or PNG, up to 20 MiB)</label></p>
+  <p><input type="file" id="image" accept="image/jpeg,image/png" required> <button id="send">Analyse</button></p>
+</form>
+<div id="status" role="status" aria-live="polite"></div>
+<div id="result" class="result" hidden></div>
+<script>
+const NAMES = ["No apparent DR", "Mild", "Moderate", "Severe non-proliferative", "Proliferative"];
+const $ = id => document.getElementById(id);
+function clearResult() { $("result").hidden = true; $("result").replaceChildren(); $("status").textContent = ""; $("status").className = ""; }
+function add(parent, tag, text) { const e = document.createElement(tag); if (text !== undefined) e.textContent = text; parent.append(e); return e; }
+$("image").addEventListener("change", clearResult);
+$("form").addEventListener("submit", async event => {
+  event.preventDefault();
+  clearResult();
+  $("send").disabled = $("image").disabled = true;
+  $("status").textContent = "Processing...";
+  try {
+    const body = new FormData();
+    body.append("image", $("image").files[0]);
+    const response = await fetch("/api/v1/predict", { method: "POST", body });
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error.message + " (request " + data.request_id + ")");
+    show(data);
+    $("status").textContent = "";
+  } catch (e) {
+    $("status").className = "error";
+    $("status").textContent = e.message;
+  } finally {
+    $("send").disabled = $("image").disabled = false;
+  }
+});
+function show(d) {
+  const left = add($("result"), "div"), right = add($("result"), "div");
+  add(left, "h2", "Grade " + d.grade + ": " + NAMES[d.grade]);
+  add(left, "p", d.referable_flag ? "DR >= 2 flag: YES, an eye doctor should look at this image." : "DR >= 2 flag: no.");
+  add(left, "p", "Score " + d.referable_score.toFixed(3) + ", threshold " + d.referable_threshold.toFixed(3));
+  add(left, "p", "Confidence " + (d.confidence * 100).toFixed(1) + "% (" + d.calibration_status + "). This is a model estimate, not the probability of being healthy.");
+  const table = add(left, "table");
+  d.probabilities.forEach((p, i) => { const row = add(table, "tr"); add(row, "td", i + " " + NAMES[i]); add(row, "td", (p * 100).toFixed(1) + "%"); });
+  add(left, "small", "Model " + d.model_version + ", preprocessing " + d.preprocessing_version + ", request " + d.request_id);
+  d.warnings.forEach(w => { add(left, "p", w).className = "error"; });
+  if (d.heatmap) {
+    const image = add(right, "img");
+    image.src = "data:image/png;base64," + d.heatmap;
+    image.alt = "Grad-CAM heatmap over the uploaded image";
+    add(right, "p", "Red areas raised the score of the selected grade. The map is not a lesion segmentation.");
+  }
+  $("result").hidden = false;
+}
+</script>
+</body>
+</html>
