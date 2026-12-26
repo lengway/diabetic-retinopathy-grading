@@ -29,7 +29,7 @@ One user uploads one colour fundus image. The system checks it and returns a res
 | NFR-04 | Should | Response time | p95 is 10 seconds or less on CPU for 100 requests after 10 warm-up requests. | P01 | Done |
 | NFR-05 | Must | No leakage between data parts | Duplicate images never appear in two parts. Missing patient identifiers are reported as a limitation. | E01 | Done |
 | NFR-06 | Must | Checked model quality | QWK, confusion matrix, AUROC, sensitivity, specificity, ECE and 95% intervals are reported. The target for internal QWK is 0.85. | E03, E04, E05 | Done for APTOS, external sets in sprint 8 |
-| NFR-07 | Should | Accessibility | All actions work from the keyboard, the file input has a label, errors are text, no horizontal scrolling at 375 px. | U01 | Partly: 375 px and labels checked, full keyboard check in sprint 6 |
+| NFR-07 | Should | Accessibility | All actions work from the keyboard, the file input has a label, errors are text, no horizontal scrolling at 375 px. | U01 | Partly: 375 px, label and tab order checked, full check in sprint 6 |
 | NFR-08 | Must | Safe file handling | Uploads are never executed. The file name is never used as a path. Limits are checked before decoding. | T02, T03 | Done |
 
 ## Tests
@@ -46,11 +46,11 @@ One user uploads one colour fundus image. The system checks it and returns a res
 | T08 | AI and research notice on the page and in the API | FR-07 | Automatic |
 | T09 | Second evaluation of the same weights | NFR-01 | Script evaluate.py |
 | T10 | Logs without a file name | NFR-02 | Automatic |
-| M01 | Page states with a real image in the browser | FR-05, FR-07, FR-08 | Manual |
+| M01 | Page states with a real image in the browser | FR-05, FR-07, FR-08 | Browser check |
 | E01 | Duplicates stay in one part of the split | NFR-05 | Automatic + script data.py |
 | E03–E05 | Baselines, metrics, calibration, intervals | NFR-06 | Script evaluate.py |
 | P01 | 100 requests after 10 warm-up requests | NFR-04 | Script benchmark.py |
-| U01 | 375 px width, keyboard, labels | NFR-07 | Manual, partly done |
+| U01 | 375 px width, keyboard, labels | NFR-07 | Browser check, partly done |
 
 ## API contract
 

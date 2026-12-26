@@ -14,10 +14,11 @@ Version 1.0, 26 December 2026 (PA2). Hours are three-point estimates of manual w
 | PB-08 | Web page with four states | Must | FR-07, FR-08 | 3 | 4 | 6 | 4.2 | 3 | Done |
 | PB-09 | Walk through all code and explain it without AI | Must | All | 4 | 6 | 8 | 6.0 | 4 | Open |
 | PB-10 | Midterm demo script and progress report | Must | FR-01 to FR-09 | 4 | 6 | 8 | 6.0 | 4 | Open |
-| PB-11 | Error analysis by grade | Must | NFR-06 | 2 | 3 | 5 | 3.2 | 4 | Open |
+| PB-11 | Error analysis by grade, check of the black-border problem | Must | NFR-06, FR-06 | 2 | 3 | 5 | 3.2 | 4 | Open |
 | PB-12 | Class weights against imbalance | Must | NFR-06 | 4 | 6 | 10 | 6.3 | 5 | Open |
+| PB-29 | Same round mask for all images, train again | Must | NFR-06, FR-06 | 2 | 3 | 5 | 3.2 | 5 | Open |
 | PB-13 | ResNet50 comparison on the same split | Should | NFR-06 | 2 | 3 | 6 | 3.3 | 5 | Open |
-| PB-14 | One report per experiment run | Must | NFR-01 | 2 | 3 | 5 | 3.2 | 5 | Open |
+| PB-14 | One report per experiment run | Must | NFR-01 | 2 | 3 | 5 | 3.2 | 6 | Open |
 | PB-15 | GitHub Actions: tests and linting | Must | NFR-01, NFR-03 | 2 | 4 | 6 | 4.0 | 6 | Open |
 | PB-16 | Docker image | Must | NFR-01 | 3 | 5 | 8 | 5.2 | 6 | Open |
 | PB-17 | Temporary folder test, keyboard check | Must | NFR-02, NFR-07 | 2 | 3 | 5 | 3.2 | 6 | Open |

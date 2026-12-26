@@ -1,0 +1,75 @@
+{
+  "config": {
+    "data": {
+      "zip": "data/aptos2019/aptos2019-blindness-detection.zip",
+      "cache": "data/cache384",
+      "manifest": "data/manifest.csv",
+      "split_file": "configs/aptos_split.csv",
+      "phash_distance": 4
+    },
+    "model": {
+      "backbone": "efficientnet_b0",
+      "image_size": 384
+    },
+    "train": {
+      "epochs": 30,
+      "patience": 5,
+      "batch_size": 16,
+      "lr": 0.0001,
+      "weight_decay": 0.0001,
+      "seed": 42
+    },
+    "output": "runs/efficientnet_b0_s42"
+  },
+  "best_epoch": 2,
+  "best_tune_qwk": 0.8996458745782562,
+  "history": [
+    {
+      "epoch": 1,
+      "train_loss": 1.0217426950111985,
+      "tune_qwk": 0.813395007906365,
+      "minutes": 1.2450338840484618
+    },
+    {
+      "epoch": 2,
+      "train_loss": 0.612396824080497,
+      "tune_qwk": 0.8996458745782562,
+      "minutes": 2.693452282746633
+    },
+    {
+      "epoch": 3,
+      "train_loss": 0.5334190611727536,
+      "tune_qwk": 0.8420252322459549,
+      "minutes": 4.244404367605845
+    },
+    {
+      "epoch": 4,
+      "train_loss": 0.45578149501234294,
+      "tune_qwk": 0.8880998875673116,
+      "minutes": 6.001511351267497
+    },
+    {
+      "epoch": 5,
+      "train_loss": 0.4218882822431624,
+      "tune_qwk": 0.8685995400692808,
+      "minutes": 7.974219266573588
+    },
+    {
+      "epoch": 6,
+      "train_loss": 0.38762798383831976,
+      "tune_qwk": 0.885991220063459,
+      "minutes": 9.577188634872437
+    },
+    {
+      "epoch": 7,
+      "train_loss": 0.3277760459575802,
+      "tune_qwk": 0.8786395782808847,
+      "minutes": 11.372431000073751
+    }
+  ],
+  "device": "mps",
+  "platform": "macOS-27.2.1-arm64-arm-64bit",
+  "python": "3.12.16",
+  "torch": "2.16.0",
+  "timm": "1.0.32"
+}

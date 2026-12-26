@@ -1,0 +1,10 @@
+{
+  "model_version": "efficientnet_b0_s42-ae7ae9c4",
+  "backbone": "efficientnet_b0",
+  "image_size": 384,
+  "preprocessing_version": "crop-pad-resize-1",
+  "weights_sha256": "ae7ae9c4628422e65fc387ecc64c2655cf1e52415dee74467df3a2112fa9f30e",
+  "temperature": 1.4311283118409832,
+  "threshold": 0.5552360910025937,
+  "calibration_status": "calibrated on APTOS 2019"
+}

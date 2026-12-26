@@ -20,11 +20,16 @@ Owner: Roman Vladimirovich Kutbeyev. Decisions on topic, scope, method and techn
 | 2026-10-20 | Claude Code | Find and verify ≥ 12 sources (≥ 8 scientific) via DOI/PubMed/arXiv; compare 3–5 existing systems using primary documents; compare technology alternatives; draft requirements, diagrams, mockups, verification plan, risks | DIP-3 … DIP-12 documents | Each source opened at its DOI/PubMed/FDA page; numbers not found on the page were left out |
 | 2026-10-20 … 24 | Codex / Claude Code | Assemble the approbation report and YouTrack evidence; translate to English | DIP-13/14 PDFs in `output/pdf/` | Screens and PDFs reviewed before upload |
 | 2026-12-10/11 | Claude Code | "What needs to be done here and submit it" (PA1 brief attached); "the project is the diabetic retinopathy repo" | PA1 report (`PA1_Kutbeyev_SE-2404.docx`), this log | Trial figures for IDx-DR, EyeArt and AEYE-DS re-checked against FDA documents DEN180001, K200667, K240058; RETFound licence checked in its GitHub repository; IDRiD licence and size checked on IEEE DataPort |
+| 2026-12-26 | Claude Code | "What is this about?" (PA2 brief attached), then "do the assignment" | Most of the first version of the code in `src/`, `tests/`, `scripts/`; PA2 documents in `docs/`; diagrams; draft of the PA2 report | 29 automatic tests; the split and the protocol were committed before training; laws read at zakon.uchet.kz; ISO clause names taken from public tables of contents |
+| 2026-12-26 | Claude Code | Same task: prepare APTOS 2019, train and evaluate the first model, check the page in a browser | `docs/results/`, screenshots in the report | Metrics are computed by `evaluate.py` on real data; evaluation repeated with the same QWK; heatmap check found the black-border problem |
+
+The student's own code walk-through is planned as PB-09 and is not done yet.
 
 Exact prompts for the October sessions were not saved verbatim; the rows above summarise them from the commit history. From now on, key prompts are added here as they are used.
 
 ## Rules followed
 
 - No AI-generated number is reported unless it was found on the cited primary page.
-- No model, metric or experimental result in the project has been produced by AI; none has been measured yet.
-- No credentials, patient data or dataset images were given to AI tools.
+- Metrics are never written by AI from memory. They come from running the code on the dataset (since 26 December 2026, see `docs/results/`).
+- No patient data was given to AI tools. The dataset was processed by local scripts that Claude Code started.
+- One credential was shared: a Kaggle API token, used on 26 December 2026 only to download the dataset. It is not stored in the repository.

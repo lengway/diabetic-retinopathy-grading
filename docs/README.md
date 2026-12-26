@@ -1,3 +1,17 @@
+# Documentation
+
+## PA2: plan, requirements and design (26 December 2026)
+
+| Part | File |
+|---|---|
+| Requirements, test mapping | [requirements.md](requirements.md) |
+| Backlog and sprint plan | [backlog.md](backlog.md), [sprint-plan.md](sprint-plan.md) |
+| Risk register | [risk-register.md](risk-register.md) |
+| Architecture and ADRs | [architecture.md](architecture.md), [adr/](adr/) |
+| Standards and national requirements | [standards.md](standards.md) |
+| Evaluation protocol and first results | [evaluation-protocol.md](evaluation-protocol.md), [results/](results/README.md) |
+| AI use log | [ai-log.md](ai-log.md) |
+
 # Probationary Period Documentation
 
 Content status: 20 October 2026. English version: 24 October 2026. Draft documents are available for review. Planned implementation is distinguished from completed work. The package follows the 11-section list recorded in the project context; no separate official requirements file was provided.
