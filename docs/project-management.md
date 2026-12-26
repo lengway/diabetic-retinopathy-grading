@@ -1,5 +1,7 @@
 # 10. Project Management and Risks
 
+> October 2026 version, kept as history. Since 26 December 2026 the current risks are in [risk-register.md](risk-register.md) and the current plan is in [sprint-plan.md](sprint-plan.md).
+
 DIP-12. 20 October 2026. Sole project owner: Roman Vladimirovich Kutbeyev (GitHub: lengway). Supervisor: Marzhan Kabdykalievna Turarova.
 
 ## Work Tracking and Evidence

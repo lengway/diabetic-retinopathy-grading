@@ -1,0 +1,12 @@
+{
+  "requests": 100,
+  "errors": 0,
+  "p50_s": 0.101,
+  "p95_s": 0.138,
+  "max_s": 0.142,
+  "file_bytes": 269564,
+  "device": "cpu",
+  "threads": 4,
+  "platform": "macOS-27.2.1-arm64-arm-64bit",
+  "torch": "2.16.0"
+}
