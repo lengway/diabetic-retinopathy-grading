@@ -1,0 +1,202 @@
+{
+  "part": "tune",
+  "images": 366,
+  "model": {
+    "qwk": 0.9,
+    "accuracy": 0.792,
+    "recall": {
+      "0": 0.978,
+      "1": 0.405,
+      "2": 0.8,
+      "3": 0.526,
+      "4": 0.3
+    },
+    "flag_sensitivity": 0.973,
+    "flag_specificity": 0.908,
+    "confusion": [
+      [
+        176,
+        4,
+        0,
+        0,
+        0
+      ],
+      [
+        1,
+        15,
+        20,
+        1,
+        0
+      ],
+      [
+        0,
+        3,
+        80,
+        15,
+        2
+      ],
+      [
+        0,
+        0,
+        6,
+        10,
+        3
+      ],
+      [
+        0,
+        0,
+        11,
+        10,
+        9
+      ]
+    ]
+  },
+  "errors": {
+    "all": 76,
+    "neighbour_grade": 62
+  },
+  "only_photo_shape": {
+    "qwk": 0.591,
+    "accuracy": 0.637,
+    "features": [
+      "width",
+      "height",
+      "width/height",
+      "dark share",
+      "empty rows",
+      "dark corner"
+    ],
+    "importance": [
+      0.103,
+      0.086,
+      0.073,
+      0.5,
+      0.216,
+      0.022
+    ]
+  },
+  "by_photo_shape": {
+    "full circle": {
+      "images": 136,
+      "grade_0": 0.978,
+      "grade_2_or_higher": 0.015,
+      "model_errors": 0.022
+    },
+    "slightly cut": {
+      "images": 2,
+      "grade_0": 0.0,
+      "grade_2_or_higher": 1.0,
+      "model_errors": 1.0
+    },
+    "cut top and bottom": {
+      "images": 228,
+      "grade_0": 0.206,
+      "grade_2_or_higher": 0.636,
+      "model_errors": 0.311
+    }
+  },
+  "only_cut_photos": {
+    "images": 228,
+    "qwk": 0.821,
+    "accuracy": 0.689,
+    "recall": {
+      "0": 0.915,
+      "1": 0.417,
+      "2": 0.808,
+      "3": 0.588,
+      "4": 0.31
+    },
+    "flag_sensitivity": 0.972,
+    "flag_specificity": 0.759,
+    "confusion": [
+      [
+        43,
+        4,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        15,
+        20,
+        1,
+        0
+      ],
+      [
+        0,
+        3,
+        80,
+        14,
+        2
+      ],
+      [
+        0,
+        0,
+        5,
+        10,
+        2
+      ],
+      [
+        0,
+        0,
+        10,
+        10,
+        9
+      ]
+    ],
+    "auroc_grade_2_or_higher": 0.929,
+    "shape_only_qwk": 0.292
+  },
+  "same_mask_for_all": {
+    "qwk": 0.835,
+    "accuracy": 0.732,
+    "recall": {
+      "0": 0.911,
+      "1": 0.297,
+      "2": 0.76,
+      "3": 0.421,
+      "4": 0.3
+    },
+    "flag_sensitivity": 0.946,
+    "flag_specificity": 0.871,
+    "confusion": [
+      [
+        164,
+        13,
+        2,
+        0,
+        1
+      ],
+      [
+        1,
+        11,
+        25,
+        0,
+        0
+      ],
+      [
+        0,
+        8,
+        76,
+        10,
+        6
+      ],
+      [
+        0,
+        1,
+        9,
+        8,
+        1
+      ],
+      [
+        0,
+        1,
+        14,
+        6,
+        9
+      ]
+    ],
+    "changed_answers": 0.158
+  }
+}

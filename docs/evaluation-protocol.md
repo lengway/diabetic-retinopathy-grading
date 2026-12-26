@@ -29,4 +29,8 @@ Version 1.0, 26 December 2026. Fixed before the first training run. It narrows `
 
 ## Deviations
 
-None yet.
+None for the first baseline.
+
+## Additions
+
+- 26 December 2026, after the first baseline and before any new training: the main metrics are also reported separately for photos with the top and bottom cut off. Reason: the photo shape is linked with the grade (see `results/README.md`). The split, the main metric and the target are not changed.

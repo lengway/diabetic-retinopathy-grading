@@ -24,6 +24,7 @@ Owner: Roman Vladimirovich Kutbeyev. Decisions on topic, scope, method and techn
 | 2026-12-26 | Claude Code | Same task: prepare APTOS 2019, train and evaluate the first model, check the page in a browser | `docs/results/`, screenshots in the report | Metrics are computed by `evaluate.py` on real data; evaluation repeated with the same QWK; heatmap check found the black-border problem |
 | 2026-12-26 | Claude Code | "Make the interface a bit nicer" | New layout of `src/dr_assistant/static/index.html`; API and model not changed | 29 tests; result, flag, error, keyboard focus and 375 px states checked in a browser |
 | 2026-12-26 | Claude Code | "Diabetes risk from tabular data, a patient card, both eyes on one diagram with details by click"; "put everything into the plan" | Version 1.1 of `requirements.md`, `backlog.md`, `risk-register.md`, `sprint-plan.md` | PA3 and PA4 briefs read; hours recalculated; the overrun of the plan is written openly |
+| 2026-12-26 | Claude Code | "Start sprint 4": error analysis, midterm report draft, demo script | `scripts/error_analysis.py`, `docs/results/error_analysis.json` | Run on the tune part only; the shape hint checked in three ways |
 
 The student's own code walk-through is planned as PB-09 and is not done yet.
 
