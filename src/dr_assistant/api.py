@@ -13,7 +13,7 @@ from .model import Grader
 from .validation import MAX_BYTES, UploadError, decode_upload
 
 log = logging.getLogger("dr_assistant")
-NOTICE = ("Research prototype, not a medical device. The result is not a diagnosis, "
+NOTICE = ("This result was produced by an AI model. Research prototype, not a medical device. It is not a diagnosis, "
           "and a negative flag does not exclude other diseases.")
 
 

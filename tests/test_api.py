@@ -114,8 +114,8 @@ def test_t07_heatmap_failure_keeps_grade(client, monkeypatch):
 
 
 def test_t08_research_notice(client):
-    assert "not a medical device" in client.get("/").text
-    assert "not a diagnosis" in send(client, fundus()).json()["notice"]
+    for text in (client.get("/").text, send(client, fundus()).json()["notice"]):
+        assert "AI model" in text and "not a medical device" in text and "not a diagnosis" in text
 
 
 def test_t10_no_file_name_in_logs(client, caplog):
