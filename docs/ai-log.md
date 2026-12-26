@@ -22,6 +22,7 @@ Owner: Roman Vladimirovich Kutbeyev. Decisions on topic, scope, method and techn
 | 2026-12-10/11 | Claude Code | "What needs to be done here and submit it" (PA1 brief attached); "the project is the diabetic retinopathy repo" | PA1 report (`PA1_Kutbeyev_SE-2404.docx`), this log | Trial figures for IDx-DR, EyeArt and AEYE-DS re-checked against FDA documents DEN180001, K200667, K240058; RETFound licence checked in its GitHub repository; IDRiD licence and size checked on IEEE DataPort |
 | 2026-12-26 | Claude Code | "What is this about?" (PA2 brief attached), then "do the assignment" | Most of the first version of the code in `src/`, `tests/`, `scripts/`; PA2 documents in `docs/`; diagrams; draft of the PA2 report | 29 automatic tests; the split and the protocol were committed before training; laws read at zakon.uchet.kz; ISO clause names taken from public tables of contents |
 | 2026-12-26 | Claude Code | Same task: prepare APTOS 2019, train and evaluate the first model, check the page in a browser | `docs/results/`, screenshots in the report | Metrics are computed by `evaluate.py` on real data; evaluation repeated with the same QWK; heatmap check found the black-border problem |
+| 2026-12-26 | Claude Code | "Make the interface a bit nicer" | New layout of `src/dr_assistant/static/index.html`; API and model not changed | 29 tests; result, flag, error, keyboard focus and 375 px states checked in a browser |
 
 The student's own code walk-through is planned as PB-09 and is not done yet.
 
