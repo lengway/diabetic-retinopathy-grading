@@ -21,7 +21,7 @@ Version 1.0, 26 December 2026 (PA2). This is a selected mapping, not an audit. C
 | --- | --- | --- |
 | Law on Artificial Intelligence, No. 230-VIII of 17 Nov 2025, Art. 21 | Users must be told that a result or service is produced with AI | Applies as a design rule: FR-07, notice on the page and in the API |
 | Same law, Art. 17 and 18 | The owner assigns a risk level and manages risks | Risk register is kept. A formal risk level is needed only before real use |
-| Law on Personal Data, No. 94-V of 21 May 2013, Art. 17 | Personal data passed on for scientific research must be anonymised | Only public datasets without names are used. The service stores no images: NFR-02 |
+| Law on Personal Data, No. 94-V of 21 May 2013, Art. 17 | Personal data passed on for scientific research must be anonymised | Only public datasets without names are used. Patient cards will have codes and invented patients: NFR-02 |
 | Health Code, No. 360-VI of 7 July 2020, Art. 273 | Medical information about a person is confidential. Research use needs the consent of the patient | No clinic images are used. If the medical adviser offers images, consent comes first |
 | Same code, Art. 23 | Medical devices need state registration | The prototype is not used for medical care and is not registered. Registration would be a separate project |
 

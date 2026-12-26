@@ -23,6 +23,7 @@ Owner: Roman Vladimirovich Kutbeyev. Decisions on topic, scope, method and techn
 | 2026-12-26 | Claude Code | "What is this about?" (PA2 brief attached), then "do the assignment" | Most of the first version of the code in `src/`, `tests/`, `scripts/`; PA2 documents in `docs/`; diagrams; draft of the PA2 report | 29 automatic tests; the split and the protocol were committed before training; laws read at zakon.uchet.kz; ISO clause names taken from public tables of contents |
 | 2026-12-26 | Claude Code | Same task: prepare APTOS 2019, train and evaluate the first model, check the page in a browser | `docs/results/`, screenshots in the report | Metrics are computed by `evaluate.py` on real data; evaluation repeated with the same QWK; heatmap check found the black-border problem |
 | 2026-12-26 | Claude Code | "Make the interface a bit nicer" | New layout of `src/dr_assistant/static/index.html`; API and model not changed | 29 tests; result, flag, error, keyboard focus and 375 px states checked in a browser |
+| 2026-12-26 | Claude Code | "Diabetes risk from tabular data, a patient card, both eyes on one diagram with details by click"; "put everything into the plan" | Version 1.1 of `requirements.md`, `backlog.md`, `risk-register.md`, `sprint-plan.md` | PA3 and PA4 briefs read; hours recalculated; the overrun of the plan is written openly |
 
 The student's own code walk-through is planned as PB-09 and is not done yet.
 

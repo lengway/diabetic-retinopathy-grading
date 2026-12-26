@@ -1,6 +1,6 @@
 # Risk register
 
-Version 1.0, 26 December 2026 (PA2). Owner of all risks: Roman Kutbeyev. Next review: sprint 4.
+Version 1.1, 26 December 2026. Owner of all risks: Roman Kutbeyev. Next review: sprint 4.
 
 Impact is from 1 (small) to 5 (project fails). Score = probability x impact. Cost = extra hours x 2,500 KZT + extra cash. 2,500 KZT per hour is my planning assumption, not a salary. GPU price: 0.89 USD per hour (RunPod RTX 4090, December 2026), 456.73 KZT per USD (National Bank, 26 December 2026).
 
@@ -19,6 +19,10 @@ Impact is from 1 (small) to 5 (project fails). Score = probability x impact. Cos
 | R10 | A rented GPU is left running for a weekend | Financial | 10 | 3 | 0.3 | 0 | 24,389 | 24,389 | 2,439 | Avoid. Prepaid balance only, auto-stop, check the console every evening | Balance falls when no training runs |
 | R11 | The tenge falls by 20% before the GPU is paid for | Financial | 20 | 1 | 0.2 | 0 | 1,626 | 1,626 | 325 | Accept. The amount is small | Rate above 548 KZT per USD |
 | R12 | The laptop breaks | Financial | 5 | 5 | 0.3 | 16 | 150,000 | 190,000 | 9,500 | Transfer and reduce. Code on GitHub every day, weights in a second place, university PC as a reserve | Disk or battery errors |
+| R15 | The scope grows and PA3 is not ready in time | Project | 40 | 4 | 1.6 | 10 | 0 | 25,000 | 10,000 | Reduce. Fixed order of items, optional parts are cut first (list in the sprint plan) | A sprint is more than 5 hours over the plan |
+| R16 | Patient cards get into Git or to other people | Legal | 10 | 5 | 0.5 | 8 | 0 | 20,000 | 2,000 | Avoid. Invented patients, codes instead of names, database outside Git, service only on this computer | Any real name or patient file outside the local database |
+| R17 | The risk model does not fit people in Kazakhstan, because the data is from the USA | Technical | 60 | 3 | 1.8 | 4 | 0 | 10,000 | 6,000 | Accept and report. The result is only a reason for a blood test | Always present until there is local data |
+| R18 | The supervisor does not accept the diabetes module | Project | 15 | 4 | 0.6 | 6 | 0 | 15,000 | 2,250 | Reduce. Ask before sprint 5, keep it as a separate module that can be switched off | No answer by 3 Jan |
 | R13 | Dataset rules are broken or a key gets into Git | Legal | 5 | 5 | 0.3 | 8 | 0 | 20,000 | 1,000 | Avoid. .gitignore for data and weights, check of every commit | Any image, weight file or token in git status |
 
-Sum of P x cost: 82,547 KZT. This is the reserve for the course part of the project.
+Sum of P x cost: 102,797 KZT. This is the reserve for the course part of the project.
