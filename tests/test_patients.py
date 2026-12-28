@@ -2,15 +2,15 @@
 import io
 import json
 import logging
-from datetime import date
+from datetime import date, timedelta
 
 import pytest
-from fastapi.testclient import TestClient
 from PIL import Image
 
 from dr_assistant.api import create_app
 from dr_assistant.risk import FEATURES, RiskModel, to_features
 from dr_assistant.route import blood_result, route
+from conftest import local
 from test_api import fundus
 
 URL = "/api/v1/patients"
@@ -35,7 +35,7 @@ def app(bundle, risk_file, tmp_path_factory):
 @pytest.fixture
 def client(app, tmp_path):
     app.state.storage.path = tmp_path / "patients.db"  # an empty database for every test
-    return TestClient(app)
+    return local(app)
 
 
 def add(client, code="P-1", known=False, age=50, **extra):
@@ -46,8 +46,8 @@ def measure(client, values=HEAVY, code="P-1"):
     return client.put(f"{URL}/{code}/measurements", json=values)
 
 
-def blood(client, value, code="P-1"):
-    return client.post(f"{URL}/{code}/blood-tests", json={"hba1c": value})
+def blood(client, value, code="P-1", days_ago=0):
+    return client.post(f"{URL}/{code}/blood-tests", json={"hba1c": value, "taken_on": (date.today() - timedelta(days=days_ago)).isoformat()})
 
 
 def photo(client, eye, data=None, code="P-1"):
@@ -153,7 +153,7 @@ def test_t13_wrong_measurements(client, change):
 
 
 def test_t13_no_risk_model(bundle, tmp_path):
-    client = TestClient(create_app(bundle, tmp_path / "patients.db", tmp_path / "missing.json"))
+    client = local(create_app(bundle, tmp_path / "patients.db", tmp_path / "missing.json"))
     add(client)
     assert measure(client).status_code == 503
     assert client.get(f"{URL}/P-1").json()["visit"]["measurements"] is None
@@ -198,7 +198,7 @@ def test_t15_full_path_and_next_visit(client):
     add(client)
     assert step(measure(client)) == "blood"
     assert client.post(f"{URL}/P-1/visits").status_code == 409  # one open visit at a time
-    assert step(blood(client, 7.0)) == "blood" and step(blood(client, 6.8)) == "eyes"
+    assert step(blood(client, 7.0, days_ago=5)) == "blood" and step(blood(client, 6.8)) == "eyes"
     photo(client, "OD")
     assert step(photo(client, "OS")) == "doctor"
     assert decide(client).status_code == 422  # both grades are needed

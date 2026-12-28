@@ -20,15 +20,19 @@ function h(tag, props = {}, ...children) {
   e.append(...children.flat(Infinity).filter(c => c !== null && c !== undefined && c !== false));
   return e;
 }
-async function api(path, method = "GET", body) {
+async function api(path, method = "GET", body, base = "/api/v1/patients") {
   const form = body instanceof FormData;
-  const response = await fetch("/api/v1/patients" + path, {
+  const response = await fetch(base + path, {
     method, body: form || !body ? body : JSON.stringify(body), headers: form || !body ? {} : { "Content-Type": "application/json" } });
   if (response.status === 204) return null;
   const data = await response.json();
   if (!response.ok) throw new Error(data.error ? data.error.message : "The request failed.");
   return data;
 }
+const devices = (path, method, body) => api(path, method, body, "/api/v1/devices");
+let me = { role: "computer", lan: false };  // which device this is; the server checks it again
+const isDoctor = () => ["doctor", "computer"].includes(me.role);
+const today = () => { const d = new Date(); return new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); };
 const url = code => "/" + encodeURIComponent(code);
 
 /* Side sheet */
@@ -104,18 +108,22 @@ function drawPatient() {
   const labels = { done: "done", now: "now", later: "later", skipped: "not needed" };
   const pick = p.visits.length > 1 && h("select", { "aria-label": "Visit", onchange: e => showPatient(p.code, e.target.value).catch(fail) },
     p.visits.map((x, i) => h("option", { value: x.id, selected: x.id === v.id }, `Visit ${p.visits.length - i}, ${day(x.created_at)}`)));
-  main.replaceChildren(
+  main.replaceChildren(...[
     h("a", { className: "back", href: "#/" }, "All patients"),
     h("div", { className: "head" },
       h("div", { style: "display:block" }, h("h1", {}, p.code), h("p", { className: "sub" }, `${p.age} years, ${p.sex}, ${p.diabetes_known ? "diabetes is diagnosed" : "no diagnosed diabetes"}`)),
-      h("div", {}, pick, h("button", { className: "quiet", onclick: removePatient }, "Delete card"))),
+      h("div", {}, pick, isDoctor() && h("button", { className: "quiet", onclick: removePatient }, "Delete card"))),
+    r.current && h("p", { className: "step-now", "aria-hidden": "true" }, `Step ${Object.keys(STEPS).indexOf(r.current) + 1} of 6: ${STEPS[r.current]}`),
     h("ol", { className: "route" }, Object.entries(STEPS).map(([k, n]) =>
-      h("li", { className: r.steps[k], ...(r.steps[k] === "now" ? { "aria-current": "step" } : {}) }, n, h("small", {}, labels[r.steps[k]])))),
-    v.pressure_alert && !v.decision ? h("p", { className: "warn", role: "alert" }, "Very high blood pressure. Measure it again and tell the doctor now.") : "",
+      h("li", { className: r.steps[k], ...(r.steps[k] === "now" ? { "aria-current": "step" } : {}) }, h("span", {}, n), h("small", {}, labels[r.steps[k]])))),
+    v.pressure_alert && !v.decision && h("p", { className: "warn", role: "alert" }, "Very high blood pressure. Measure it again and tell the doctor now."),
+    lowHaemoglobin(v) && h("p", { className: "warn" }, "Haemoglobin is below the range on the sheet, so HbA1c can be wrong. Tell the doctor."),
     h("div", { className: "next" }, h("p", {}, v.decision ? "Decision of the doctor: " + v.decision.next_step : v.is_latest ? r.reason : "This is an old visit. It cannot be changed."),
-      open ? h("button", { className: "main", onclick: () => FORMS[r.current]() }, ACTIONS[r.current])
-        : v.is_latest && h("button", { onclick: () => api(url(p.code) + "/visits", "POST").then(update).catch(fail) }, "New visit")),
-    drawMap(p, v));
+      h("div", { className: "actions" }, open
+        ? [r.current !== "measurements" && h("button", { onclick: addPhoto }, "Add photo"), r.current === "doctor" && !isDoctor() ? h("span", {}, "Waiting for the doctor")
+          : h("button", { className: "main", onclick: () => FORMS[r.current]() }, ACTIONS[r.current])]
+        : v.is_latest && h("button", { onclick: () => api(url(p.code) + "/visits", "POST").then(update).catch(fail) }, "New visit"))),
+    drawMap(p, v), drawLab(v.lab.filter(x => x.name !== "hba1c"))].flat().filter(Boolean));
   requestAnimationFrame(drawWires);
 }
 const imageUrl = (eye, kind) => `/api/v1/patients${url(patient.code)}/visits/${patient.visit.id}/eyes/${eye}/${kind}?t=${encodeURIComponent(patient.visit.eyes[eye].created_at)}`;
@@ -134,7 +142,7 @@ function drawMap(p, v) {
         e && h("div", { className: "scale", "aria-hidden": "true" }, [1, 2, 3, 4].map(i => h("i", { className: i <= g ? "on" : "" }))),
         e && h("span", {}, doctor ? (e.grade === g ? "Doctor confirmed" : "Doctor changed") : "AI result")));
   };
-  const last = v.blood_tests.at(-1);
+  const extra = v.lab.find(x => x.name === "hba1c"), last = v.blood_tests.at(-1) ?? extra?.value;  // diagnosed diabetes: HbA1c is only shown to the doctor
   const person = h("div", { className: "person" });
   person.innerHTML = PERSON(p.sex === "female");  // constant drawing from this file, no user data
   wires = document.createElementNS("http://www.w3.org/2000/svg", "svg");
@@ -143,12 +151,27 @@ function drawMap(p, v) {
   return h("section", { className: "map", "aria-label": "Results of the visit" }, wires,
     h("div", { className: "side" }, eye("OD"),
       tile("pressure", "Blood pressure", m && `${m.systolic} / ${m.diastolic}`, ["Not measured", m && (m.bp_medicine ? "Takes medicine" : "No medicine")]),
-      tile("blood", "Blood test, HbA1c", last && last.toFixed(1) + "%", [skipped("blood") ? "Not needed" : "No result yet", v.blood_tests.length > 1 ? "Second test" : "First test"])),
+      tile("blood", "Blood test, HbA1c", last && last.toFixed(1) + "%", [skipped("blood") ? "Not needed" : "No result yet", v.blood_tests.length > 1 ? "Second test" : extra ? day(extra.taken_on) : "First test"])),
     person,
     h("div", { className: "side" }, eye("OS"),
       tile("risk", "Raised blood sugar", v.risk && percent(v.risk.probability), [skipped("risk") ? "Risk is not needed" : "No result yet", v.risk && (v.risk.high ? "Blood test is advised" : "Low risk")]),
       tile("body", "Weight and waist", m && "BMI " + bmi(m).toFixed(1), ["Not measured", m && `Waist ${m.waist_cm} cm`])));
 }
+const lowHaemoglobin = v => v.blood_tests.length > 0 && v.lab.some(x => x.name === "haemoglobin" && x.low !== null && x.value < x.low);
+function drawLab(lab) {
+  if (!lab.length) return null;
+  return h("section", { className: "lab" }, h("h2", {}, "Other blood results"), h("div", {}, lab.map(x => {
+    const { low, high, value } = x, known = low !== null || high !== null, out = (low !== null && value < low) || (high !== null && value > high);
+    // The green part is the range from the sheet. The scale is only for the picture.
+    const from = low !== null && high !== null ? low - (high - low) : 0, to = low !== null && high !== null ? high + (high - low) : (high ?? low) * 2;
+    const at = n => Math.max(2, Math.min(98, (n - from) / (to - from) * 100));
+    const a = low === null ? 0 : at(low), b = high === null ? 100 : at(high);
+    return h("div", { className: "result" + (out ? " out" : "") }, h("span", {}, x.label), h("strong", {}, `${value} ${x.unit}`),
+      known && h("div", { className: "range", "aria-hidden": "true", style: `--a:${a}%;--b:${b - a}%;--v:${at(value)}%` }, h("i"), h("b")),
+      h("small", {}, known ? (out ? (high !== null && value > high ? "Above" : "Below") : "In") + " the range " + rangeText(x) : "No range on the sheet", ", " + day(x.taken_on)));
+  })));
+}
+const rangeText = x => x.low !== null && x.high !== null ? `${x.low} to ${x.high}` : x.high !== null ? `up to ${x.high}` : `from ${x.low}`;
 const bmi = m => m.weight_kg / (m.height_cm / 100) ** 2;
 const PERSON = long => `<svg viewBox="0 0 260 460" width="100%" role="img" aria-label="Diagram of a person">
 <defs><linearGradient id="fade" x1="0" y1="0" x2="0" y2="1"><stop offset=".8" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><mask id="m"><rect width="260" height="460" fill="url(#fade)"/></mask></defs>
@@ -189,13 +212,16 @@ function details(key) {
   const v = patient.visit, m = v.measurements, r = v.route;
   if (key === "OD" || key === "OS") return eyeDetails(key);
   const canChange = v.is_latest && m && !v.blood_tests.length && !Object.keys(v.eyes).length && !v.decision;
-  const change = canChange && h("button", { onclick: FORMS.measurements }, "Correct the measurements");
+  const change = canChange && h("button", { onclick: () => FORMS.measurements() }, "Correct the measurements");
   const nothing = step => [h("p", {}, r.steps[step] === "skipped" ? "This step is not needed at this visit." : "There is no result yet."),
-    v.is_latest && r.current === step && h("button", { className: "main", onclick: FORMS[step] }, ACTIONS[step])];
+    v.is_latest && r.current === step && h("button", { className: "main", onclick: () => FORMS[step]() }, ACTIONS[step])];
   const table = rows => h("dl", {}, rows.map(([a, b]) => [h("dt", {}, a), h("dd", {}, b)]));
   if (key === "pressure") return openSheet("Blood pressure", ...(m ? [table([["Upper", m.systolic + " mmHg"], ["Lower", m.diastolic + " mmHg"], ["Blood pressure medicine", m.bp_medicine ? "Yes" : "No"]]), change] : nothing("measurements")));
   if (key === "body") return openSheet("Weight and waist", ...(m ? [table([["Height", m.height_cm + " cm"], ["Weight", m.weight_kg + " kg"], ["Body mass index", bmi(m).toFixed(1)], ["Waist", m.waist_cm + " cm"], ["Smokes now", m.smoker ? "Yes" : "No"]]), change] : nothing("measurements")));
-  if (key === "blood") return openSheet("Blood test, HbA1c", ...(v.blood_tests.length ? [table(v.blood_tests.map((t, i) => [`Test ${i + 1}`, t.toFixed(1) + "%"])),
+  const extra = v.lab.find(x => x.name === "hba1c");
+  if (key === "blood" && extra) return openSheet("Blood test, HbA1c", table([[day(extra.taken_on), extra.value.toFixed(1) + "%"]]),
+    h("p", { className: "hint" }, "Diabetes is already diagnosed, so this result does not change the route. The doctor uses it for the decision."));
+  if (key === "blood") return openSheet("Blood test, HbA1c", ...(v.blood_tests.length ? [table(v.blood_tests.map((t, i) => [`Test ${i + 1}` + (v.blood_dates[i] ? ", " + day(v.blood_dates[i]) : ""), t.toFixed(1) + "%"])),
     h("p", { className: "hint" }, "HbA1c shows the average blood sugar of the last two or three months. From 5.7% to 6.4% is prediabetes, 6.5% or more is a sign of diabetes and must be confirmed."),
     v.is_latest && r.current === "blood" && h("button", { className: "main", onclick: FORMS.blood }, "Enter the second test")] : nothing("blood")));
   if (!v.risk) return openSheet("Raised blood sugar", h("p", {}, r.steps.risk === "skipped"
@@ -227,6 +253,119 @@ function eyeDetails(key) {
     canAdd && h("button", { onclick: FORMS.eyes }, "Replace a photo"));
 }
 
+/* One button for every photo: the server finds out what is on it. Nothing is saved until a person confirms. */
+const dateField = value => field("Date when the blood was taken", h("input", { type: "date", name: "taken", required: true, max: today(), value: value || "" }));
+function addPhoto() {
+  const error = h("div", { className: "error", role: "alert" }), status = h("p", { "aria-live": "polite" });
+  const choose = (title, note, props) => h("div", { className: "drop plain" },
+    h("label", { htmlFor: props.id }, h("b", {}, title), h("span", {}, note)),
+    h("input", { type: "file", ...props, onchange: async e => {
+      const file = e.target.files[0], inputs = sheet.querySelectorAll("input");
+      if (!file) return;
+      error.textContent = "";
+      status.textContent = "Reading the photo...";
+      inputs.forEach(i => i.disabled = true);
+      try {
+        const body = new FormData();
+        body.append("image", await shrink(file), "photo");
+        showFound(await api(url(patient.code) + "/read-photo", "POST", body), file, e.target.id === "camera");
+      } catch (x) { error.textContent = x.message; }
+      status.textContent = "";
+      inputs.forEach(i => { i.disabled = false; i.value = ""; });
+    } }));
+  openSheet("Add photo", h("p", { className: "hint" }, "A printed lab sheet or a photo from an eye camera. The system finds out what it is."),
+    matchMedia("(pointer: coarse)").matches && choose("Take a photo", "Put the sheet on a flat table, without shadows", { id: "camera", accept: "image/jpeg,image/png", capture: "environment" }),
+    choose("Choose a file", "JPG, PNG or PDF", { id: "file", accept: "image/jpeg,image/png,application/pdf" }), status, error);
+}
+// Text stays readable at 3000 pixels, and a smaller photo is sent faster. The original is used only for the eyes.
+async function shrink(file) {
+  if (!file.type.startsWith("image/")) return file;
+  try {
+    const picture = await createImageBitmap(file), k = Math.min(1, 3000 / Math.max(picture.width, picture.height));
+    if (k === 1) return file;
+    const canvas = h("canvas", { width: Math.round(picture.width * k), height: Math.round(picture.height * k) });
+    canvas.getContext("2d").drawImage(picture, 0, 0, canvas.width, canvas.height);
+    return await new Promise(done => canvas.toBlob(done, "image/jpeg", 0.92));
+  } catch { return file; }
+}
+function showFound(found, file, fromCamera) {
+  const again = h("button", { className: "main", onclick: addPhoto }, "Take another photo");
+  if (found.kind === "lab") return labForm(found);
+  if (found.kind === "eye") return whichEye(file);
+  if (found.kind === "blurred") return openSheet("The photo is not sharp", h("p", {}, "The numbers can be read wrong, so nothing was filled in. Hold the phone still, come closer and take the photo again."), again);
+  openSheet("Nothing was found", h("p", {}, "This is not a printed lab sheet or a photo of the retina. Nothing was saved."),
+    fromCamera && h("p", { className: "hint" }, "A phone cannot take a photo of the retina without a special lens. Use the file from the eye camera."), again);
+}
+function whichEye(file) {
+  if (patient.visit.route.current !== "eyes" && !(patient.visit.route.current === "doctor" && Object.keys(patient.visit.eyes).length))
+    return openSheet("Photo of the retina", h("p", {}, "The eyes are not checked at this step. " + patient.visit.route.reason));
+  const error = h("div", { className: "error", role: "alert" }), picture = h("img", { className: "photo", src: URL.createObjectURL(file), alt: "The chosen photo" });
+  picture.onload = () => URL.revokeObjectURL(picture.src);
+  openSheet("Which eye is it?", picture, h("p", { className: "hint" }, "The system cannot see which eye it is."),
+    h("div", { className: "two" }, Object.entries(EYES).map(([key, name]) => h("button", { onclick: async e => {
+      const body = new FormData(), buttons = e.target.parentNode.querySelectorAll("button");
+      body.append("image", file);
+      error.textContent = "";
+      buttons.forEach(b => b.disabled = true);
+      try { update(await api(`${url(patient.code)}/eyes/${key}`, "PUT", body)); FORMS.eyes(); }
+      catch (x) { error.textContent = x.message; buttons.forEach(b => b.disabled = false); }
+    } }, name))), error);
+}
+function labForm(found) {
+  const mark = h("i"), inner = h("div", { className: "paper-in" }, h("img", { src: "data:image/jpeg;base64," + found.image, alt: "Part of the lab sheet with the results" }), mark);
+  const paper = h("div", { className: "paper" }, inner);
+  // Moves the sheet so that the number of the chosen field is in the middle.
+  const show = x => {
+    mark.style.top = x.top * 100 + "%";
+    mark.style.height = (x.bottom - x.top) * 100 + "%";
+    const move = (box, all, at) => Math.min(0, Math.max(box - all, box / 2 - at * all));
+    inner.style.transform = `translate(${move(paper.clientWidth, inner.offsetWidth, x.x)}px, ${move(paper.clientHeight, inner.offsetHeight, (x.top + x.bottom) / 2)}px)`;
+  };
+  const read = text => text.trim() === "" ? null : Number(text.trim().replace(",", "."));
+  const rows = found.values.map(x => {
+    const input = h("input", { name: x.name, inputMode: "decimal", autocomplete: "off", value: x.value ?? "", className: x.value === null ? "unread" : "", onfocus: () => show(x) });
+    return field(x.label, input, x.unit + (x.low !== null || x.high !== null ? ", range " + rangeText(x) : "") + (x.value === null ? ". Not read, type it or leave it empty." : ""));
+  });
+  const whole = h("button", { type: "button", "aria-pressed": "false", onclick: () => {
+    const on = paper.classList.toggle("whole");
+    whole.setAttribute("aria-pressed", String(on));
+    if (on) inner.style.transform = ""; else show(found.values[0]);
+  } }, "Whole sheet");
+  openSheet("Check the numbers", found.warnings.map(w => h("p", { className: "warn" }, w)), h("div", { className: "paper-box" }, paper, whole),
+    patient.visit.route.current === "blood" && !found.values.some(x => x.name === "hba1c") && h("p", { className: "hint" }, "There is no HbA1c on this sheet, so the blood test step stays open."),
+    form("The numbers are correct", [h("div", { className: "two" }, rows), dateField(found.taken_on)], async f => {
+      const values = [];
+      for (const x of found.values) {
+        const value = read(f[x.name].value);
+        if (value === null) continue;
+        if (!(value >= x.min && value <= x.max)) { f[x.name].focus(); throw new Error(`${x.label}: type a number from ${x.min} to ${x.max}.`); }
+        values.push({ name: x.name, value, low: x.low, high: x.high });
+      }
+      if (!values.length) throw new Error("Type at least one number.");
+      update(await api(url(patient.code) + "/lab-sheet", "POST", { taken_on: f.taken.value, values }));
+      sheet.close();
+    }));
+  inner.querySelector("img").onload = () => show(found.values[0]);
+}
+
+/* Phones and tablets */
+const ROLES = { nurse: "Nurse", laboratory: "Laboratory", photo: "Photo room", doctor: "Doctor" };
+async function connect() {
+  me = await devices("");
+  if (!me.lan) return openSheet("Connect a phone or a tablet", h("p", {}, "Phones are switched off now. The service answers only to this computer."),
+    h("p", { className: "hint" }, "To switch them on, start the service with DR_LAN=1 and --host 0.0.0.0. The steps are in README."));
+  const place = h("div", { className: "code" });
+  openSheet("Connect a phone or a tablet", form("Show the code", [
+    field("Who will use it", h("select", { name: "role" }, Object.entries(ROLES).map(([k, n]) => h("option", { value: k }, n))), "Only the doctor can make a decision and delete a card.")
+  ], async f => {
+    const code = await devices("/invite", "POST", { role: f.role.value });
+    place.replaceChildren(...[code.qr && h("img", { src: "data:image/png;base64," + code.qr, alt: "QR code with the link" }),
+      h("p", {}, `Scan it with the camera. The code works once, for ${code.minutes} minutes.`), h("p", { className: "hint" }, "Both devices must be in the same network. Use your own hotspot, not public Wi-Fi: the connection is not encrypted."),
+      h("p", { className: "hint link" }, code.link)].filter(Boolean));
+  }), place, me.devices.length > 0 && h("div", { className: "connected" }, h("h3", {}, "Connected"), me.devices.map(d =>
+    h("div", {}, h("span", {}, ROLES[d.role]), h("button", { onclick: () => devices("/" + d.id, "DELETE").then(connect) }, "Disconnect")))));
+}
+
 /* Forms of the steps */
 const FORMS = {
   measurements() {
@@ -244,8 +383,9 @@ const FORMS = {
   blood() {
     const second = patient.visit.blood_tests.length > 0;
     openSheet(second ? "Second blood test" : "Blood test", second && h("p", {}, `The first result is ${patient.visit.blood_tests[0].toFixed(1)}%. One high value must be confirmed.`),
-      form("Save", [field("HbA1c", number("hba1c", 3, 20, null, 0.1), "Percent, from the laboratory. Check it, a saved value cannot be changed.")], async f => {
-        update(await api(url(patient.code) + "/blood-tests", "POST", { hba1c: +f.hba1c.value }));
+      h("button", { onclick: addPhoto }, "Read from a photo or PDF"),
+      form("Save", [field("HbA1c", number("hba1c", 3, 20, null, 0.1), "Percent, from the laboratory. Check it, a saved value cannot be changed."), dateField()], async f => {
+        update(await api(url(patient.code) + "/blood-tests", "POST", { hba1c: +f.hba1c.value, taken_on: f.taken.value }));
         sheet.close();
       }));
   },
@@ -299,4 +439,9 @@ function go() {
   (code ? showPatient(decodeURIComponent(code)) : showList()).catch(fail).then(() => { main.focus(); scrollTo(0, 0); });
 }
 addEventListener("hashchange", go);
-go();
+devices("").then(found => {
+  me = found;
+  filter = { nurse: "measurements", laboratory: "blood", photo: "eyes", doctor: "doctor" }[me.role] || "all";
+  if (me.role === "computer") document.querySelector("nav").append(h("button", { onclick: () => connect().catch(fail) }, "Connect a phone"));
+  go();
+}).catch(fail);

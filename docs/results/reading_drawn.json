@@ -1,0 +1,35 @@
+{
+ "groups": {
+  "easy": {
+   "photos": 30,
+   "refused_as_blurred": 0,
+   "right": 199,
+   "hba1c_right": 30,
+   "empty": 3
+  },
+  "hard": {
+   "photos": 30,
+   "refused_as_blurred": 28,
+   "empty": 202,
+   "hba1c_empty": 30
+  },
+  "normal": {
+   "photos": 30,
+   "refused_as_blurred": 1,
+   "right": 189,
+   "hba1c_right": 28,
+   "empty": 13,
+   "hba1c_empty": 2
+  },
+  "soft": {
+   "photos": 30,
+   "refused_as_blurred": 13,
+   "right": 113,
+   "hba1c_right": 17,
+   "empty": 89,
+   "hba1c_empty": 13
+  }
+ },
+ "wrong": [],
+ "sheet_number_not_found": []
+}

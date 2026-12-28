@@ -2,24 +2,19 @@
 import base64
 import io
 from datetime import date
-from typing import Literal
+from typing import Annotated, Literal
 
 from fastapi import APIRouter, File, Request, Response, UploadFile
 from PIL import Image
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import AfterValidator, BaseModel, ConfigDict, Field, model_validator
 
-from . import storage
+from . import reading, storage
 from .risk import MIN_AGE, to_features
 from .route import route
-from .validation import MAX_BYTES, decode_upload
+from .validation import MAX_BYTES, ApiError, decode_upload
 
 router = APIRouter(prefix="/api/v1/patients")
 Eye = Literal["OD", "OS"]
-
-
-class ApiError(Exception):
-    def __init__(self, status: int, code: str, message: str):
-        self.status, self.code, self.message = status, code, message
 
 
 class Form(BaseModel):
@@ -55,8 +50,37 @@ class Measurements(Form):
         return self
 
 
+def not_future(day: date) -> date:
+    if day > date.today():
+        raise ValueError("The date is in the future")
+    return day
+
+
+PastDate = Annotated[date, AfterValidator(not_future)]
+
+
 class BloodTest(Form):
     hba1c: float = Field(ge=3, le=20)
+    taken_on: PastDate
+
+
+class LabValue(Form):
+    name: Literal[tuple(reading.TESTS)]
+    value: float
+    low: float | None = None  # the normal range printed on the sheet
+    high: float | None = None
+
+    @model_validator(mode="after")
+    def check_value(self):
+        lowest, highest = reading.TESTS[self.name][2:]
+        if not lowest <= self.value <= highest:
+            raise ValueError("The value is not possible")
+        return self
+
+
+class LabSheet(Form):
+    taken_on: PastDate
+    values: list[LabValue] = Field(min_length=1, max_length=len(reading.TESTS))
 
 
 class Decision(Form):
@@ -84,9 +108,18 @@ def need_step(path: dict, step: str) -> None:
         raise ApiError(409, "wrong_step", "This step is not open now. " + path["reason"])
 
 
+def need_doctor(request: Request) -> None:
+    if request.state.role not in ("doctor", "computer"):
+        raise ApiError(403, "doctor_only", "Only the device of the doctor or the main computer can do this.")
+
+
 def age_of(patient, visit) -> int:
     """Age in the year of the visit. The card has no exact date of birth, so the error is up to one year."""
     return int(visit["created_at"][:4]) - patient["birth_year"]
+
+
+def lab_rows(lab: dict) -> list[dict]:
+    return [{"name": k, "label": t[0], "unit": t[1], **lab[k]} for k, t in reading.TESTS.items() if k in lab]
 
 
 def card(db, code: str, visit_id: int | None = None) -> dict:
@@ -99,7 +132,7 @@ def card(db, code: str, visit_id: int | None = None) -> dict:
     m = visit["measurements"]
     return {"code": patient["code"], "sex": patient["sex"], "birth_year": patient["birth_year"],
             "age": age_of(patient, visit), "diabetes_known": bool(patient["diabetes_known"]),
-            "visit": {**visit, "route": route(visit), "is_latest": row["id"] == rows[0]["id"],
+            "visit": {**visit, "lab": lab_rows(visit["lab"] or {}), "route": route(visit), "is_latest": row["id"] == rows[0]["id"],
                       "pressure_alert": bool(m) and (m["systolic"] >= 180 or m["diastolic"] >= 120)},
             "visits": [{"id": r["id"], "created_at": r["created_at"]} for r in rows]}
 
@@ -132,6 +165,7 @@ def read_patient(request: Request, code: str, visit: int | None = None):
 
 @router.delete("/{code}", status_code=204)
 def delete_patient(request: Request, code: str):
+    need_doctor(request)
     with request.app.state.storage.open() as db:
         db.execute("DELETE FROM patients WHERE id = ?", (get_patient(db, code)["id"],))
 
@@ -162,14 +196,85 @@ def save_measurements(request: Request, code: str, body: Measurements):
         return card(db, code)
 
 
+def add_hba1c(db, visit: dict, value: float, taken_on: date) -> None:
+    if visit["blood_dates"] and visit["blood_dates"][0] == taken_on.isoformat():
+        raise ApiError(409, "same_day", "The first test has the same date. The second test must be from another day.")
+    db.execute("INSERT INTO blood_tests (visit_id, hba1c, taken_on, created_at) VALUES (?, ?, ?, ?)",
+               (visit["id"], round(value, 1), taken_on.isoformat(), storage.now()))
+
+
 @router.post("/{code}/blood-tests", status_code=201)
 def save_blood_test(request: Request, code: str, body: BloodTest):
     with request.app.state.storage.open() as db:
         _, visit, path = current_visit(db, code)
         need_step(path, "blood")
-        db.execute("INSERT INTO blood_tests (visit_id, hba1c, created_at) VALUES (?, ?, ?)",
-                   (visit["id"], round(body.hba1c, 1), storage.now()))
+        add_hba1c(db, visit, body.hba1c, body.taken_on)
         return card(db, code)
+
+
+@router.post("/{code}/read-photo")
+def read_photo(request: Request, code: str, image: UploadFile = File(...)):
+    """Find numbers in a photo of a lab sheet. Nothing is saved, the person checks the answer first."""
+    data = image.file.read(MAX_BYTES + 1)
+    with request.app.state.storage.open() as db:
+        patient, visit, _ = current_visit(db, code)
+    if data.startswith(b"%PDF-") and len(data) <= MAX_BYTES:
+        picture = None
+    else:
+        picture = decode_upload(data, upright=True)
+        buffer = io.BytesIO()
+        picture.save(buffer, "JPEG", quality=95)  # a clean copy, so only a checked image goes to the reader
+        data = buffer.getvalue()
+    try:
+        found = reading.read_photo(data)
+    except reading.ReaderUnavailable:
+        raise ApiError(503, "reader_unavailable", "Reading of photos does not work on this computer. Type the numbers.") from None
+    if found is None:
+        is_retina = request.app.state.retina_check
+        return {"kind": "eye" if picture and is_retina and is_retina(picture) else "unknown"}
+    if found["kind"] == "lab":
+        for v in found["values"]:
+            v["label"], v["unit"], v["min"], v["max"] = reading.TESTS[v["name"]]
+        found["warnings"] = sheet_warnings(found, patient, age_of(patient, visit))
+        for private in ("sex", "age", "birth_year"):
+            del found[private]
+    return found
+
+
+def sheet_warnings(sheet: dict, patient, age: int) -> list[str]:
+    out = []
+    if sheet["sex"] and sheet["sex"] != patient["sex"]:
+        out.append("The sex on the sheet is not the same as in the card. Check that it is the right patient.")
+    if (sheet["age"] is not None and abs(sheet["age"] - age) > 1) or (sheet["birth_year"] and sheet["birth_year"] != patient["birth_year"]):
+        out.append("The age on the sheet is not the same as in the card. Check that it is the right patient.")
+    if sheet["taken_on"] and (date.today() - date.fromisoformat(sheet["taken_on"])).days > 90:
+        out.append("The blood was taken more than three months ago.")
+    return out
+
+
+@router.post("/{code}/lab-sheet", status_code=201)
+def save_lab_sheet(request: Request, code: str, body: LabSheet):
+    """Save the checked numbers. Only HbA1c moves the patient along the route, the rest is for the doctor to see."""
+    with request.app.state.storage.open() as db:
+        _, visit, path = current_visit(db, code)
+        if path["current"] in (None, "measurements"):
+            raise ApiError(409, "wrong_step", "Blood results cannot be added now. " + path["reason"])
+        lab = visit["lab"] or {}
+        for v in body.values:
+            if v.name == "hba1c" and path["current"] == "blood":
+                add_hba1c(db, visit, v.value, body.taken_on)
+            elif v.name == "hba1c" and not visit["diabetes_known"]:
+                raise ApiError(409, "hba1c_saved", "HbA1c is already saved at this visit. Clear this field and save the rest.")
+            else:
+                lab[v.name] = {"value": v.value, "low": v.low, "high": v.high, "taken_on": body.taken_on.isoformat()}
+        storage.save_json(db, visit["id"], "lab", lab)
+        return card(db, code)
+
+
+def need_retina(request: Request, picture: Image.Image) -> None:
+    is_retina = request.app.state.retina_check
+    if is_retina and not is_retina(picture):
+        raise ApiError(422, "not_retina", "This does not look like a photo of the retina. A photo from an eye camera is needed.")
 
 
 def small_jpeg(picture: Image.Image) -> bytes:
@@ -185,6 +290,7 @@ def save_eye(request: Request, code: str, eye: Eye, image: UploadFile = File(...
     picture = decode_upload(image.file.read(MAX_BYTES + 1))
     if request.app.state.grader is None:
         raise ApiError(503, "model_unavailable", "The model is not loaded.")
+    need_retina(request, picture)
 
     def open_visit(db):
         _, visit, path = current_visit(db, code)
@@ -215,6 +321,7 @@ def eye_picture(request: Request, code: str, visit_id: int, eye: Eye, kind: Lite
 
 @router.post("/{code}/decision", status_code=201)
 def save_decision(request: Request, code: str, body: Decision):
+    need_doctor(request)
     with request.app.state.storage.open() as db:
         patient, visit, path = current_visit(db, code)
         need_step(path, "doctor")

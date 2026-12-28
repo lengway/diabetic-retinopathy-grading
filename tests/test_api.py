@@ -6,11 +6,11 @@ import math
 
 import numpy as np
 import pytest
-from fastapi.testclient import TestClient
 from PIL import Image, ImageDraw
 
 import dr_assistant.model as model_module
 from dr_assistant.api import create_app
+from conftest import local
 
 
 def fundus(mode="RGB", size=(640, 480), fmt="PNG") -> bytes:
@@ -24,7 +24,7 @@ def fundus(mode="RGB", size=(640, 480), fmt="PNG") -> bytes:
 
 @pytest.fixture(scope="module")
 def client(bundle):
-    return TestClient(create_app(bundle))
+    return local(create_app(bundle))
 
 
 def send(client, data, name="eye.png"):
@@ -88,7 +88,7 @@ def test_t03_file_name_is_not_a_path(client):
 
 
 def test_t06_missing_model(tmp_path):
-    response = send(TestClient(create_app(tmp_path)), fundus())
+    response = send(local(create_app(tmp_path)), fundus())
     assert response.status_code == 503 and response.json()["request_id"]
 
 
@@ -104,7 +104,7 @@ def test_t06_internal_error_has_no_details(client, monkeypatch):
 def test_t06_changed_weights_are_rejected(bundle, tmp_path):
     (tmp_path / "bundle.json").write_text((bundle / "bundle.json").read_text())
     (tmp_path / "weights.pt").write_bytes((bundle / "weights.pt").read_bytes() + b"0")
-    assert send(TestClient(create_app(tmp_path)), fundus()).status_code == 503
+    assert send(local(create_app(tmp_path)), fundus()).status_code == 503
 
 
 def test_t07_heatmap_keeps_image_shape(client):

@@ -12,7 +12,7 @@ main:focus { outline: 0; }
 
 .top { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 14px 24px; background: #fff; border-bottom: 1px solid var(--line); }
 .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; color: var(--ink); text-decoration: none; }
-nav { display: flex; gap: 24px; }
+nav { display: flex; gap: 24px; align-items: center; }
 nav a { color: var(--muted); text-decoration: none; padding: 6px 0; }
 nav a:hover { color: var(--teal); text-decoration: underline; }
 main { width: 100%; max-width: 1120px; margin: 0 auto; padding: 32px 24px; flex: 1; }
@@ -59,7 +59,7 @@ button:disabled { opacity: .6; cursor: wait; }
 .route .now small { color: var(--retina-ink); font-weight: 600; }
 .route .later, .route .skipped { color: var(--muted); font-weight: 500; }
 .next { display: flex; justify-content: space-between; align-items: center; gap: 12px 24px; flex-wrap: wrap; margin-bottom: 28px; padding: 14px 20px; background: #fff; border: 1px solid var(--line); border-radius: 14px; }
-.next div { display: flex; gap: 8px; }
+.next .actions { display: flex; gap: 8px; align-items: center; }
 .warn { padding: 12px 16px; margin-bottom: 16px; color: var(--alert); background: var(--alert-soft); border-radius: 10px; }
 
 /* Patient map */
@@ -123,22 +123,92 @@ textarea { min-height: 88px; resize: vertical; }
 dl { display: grid; grid-template-columns: auto auto; justify-content: space-between; gap: 8px 24px; margin: 0; }
 dd { margin: 0; font-weight: 600; text-align: right; }
 
-@media (max-width: 860px) {
-  .map { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; }
-  .person { grid-column: 1 / -1; order: -1; max-width: 200px; }
-  .wires { display: none; }
-  .side { gap: 16px; }
-  .tile.eye-tile { grid-template-columns: minmax(0, 1fr); min-height: 230px; }
-  .route { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.sheet > button { justify-self: start; }
+.unread { border: 2px solid var(--retina) !important; }
+.drop.plain { grid-template-columns: minmax(0, 1fr); }
+.step-now { display: none; }
+
+/* Lab sheet: the photo moves to the number of the chosen field */
+.paper-box { position: sticky; top: 0; z-index: 1; display: grid; gap: 8px; padding: 8px 0; background: #fff; }
+.paper-box button { justify-self: start; }
+.paper { position: relative; height: 150px; overflow: hidden; background: var(--soft); border: 1px solid var(--line); border-radius: 12px; }
+.paper-in { position: relative; width: 170%; transition: transform .25s; }
+.paper-in img { display: block; width: 100%; }
+.paper-in i { position: absolute; left: 0; right: 0; border: 2px solid var(--retina); border-radius: 4px; background: rgb(217 98 43 / .12); }
+.paper.whole { height: auto; }
+.paper.whole .paper-in { width: 100%; }
+@media (prefers-reduced-motion: reduce) { .paper-in { transition: none; } }
+
+/* Other blood results */
+.lab { margin-top: 32px; }
+.lab > div { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 16px; margin-top: 14px; }
+.result { display: grid; gap: 2px; align-content: start; padding: 14px 18px; background: #fff; border: 1px solid var(--line); border-radius: 16px; }
+.result span, .result small { color: var(--muted); font-size: 15px; }
+.result strong { font-size: 19px; }
+.result.out small { color: var(--retina-ink); }
+.range { position: relative; height: 6px; margin: 8px 0 6px; border-radius: 3px; background: var(--soft); }
+.range i { position: absolute; left: var(--a); width: var(--b); height: 100%; border-radius: 3px; background: #8fc0b6; }
+.range b { position: absolute; left: var(--v); top: -4px; width: 14px; height: 14px; margin-left: -7px; border: 2px solid #fff; border-radius: 50%; background: var(--teal); }
+.out .range b { background: var(--retina); }
+
+/* Connecting a phone */
+.code { display: grid; gap: 10px; justify-items: start; }
+.code:empty { display: none; }
+.code img { width: 220px; height: 220px; image-rendering: pixelated; }
+.link { overflow-wrap: anywhere; }
+.connected { display: grid; gap: 8px; }
+.connected div { display: flex; justify-content: space-between; align-items: center; }
+h3 { font-size: 17px; margin: 0; }
+.join { display: grid; gap: 20px; justify-items: start; align-content: center; max-width: 480px; }
+
+/* Tablet: the same picture with narrower cards */
+@media (max-width: 1000px) {
+  .map { grid-template-columns: minmax(0, 1fr) minmax(180px, 230px) minmax(0, 1fr); column-gap: 14px; }
+  .tile.eye-tile { grid-template-columns: 72px minmax(0, 1fr); gap: 12px; padding: 14px; }
+  .tile .retina { width: 72px; height: 72px; }
+  .side { gap: 14px; }
+}
+@media (max-width: 760px) {
   .list a { grid-template-columns: minmax(0, 1fr) auto; }
   .list a > :last-child { grid-column: 1 / -1; }
 }
-@media (max-width: 480px) {
-  .top { flex-wrap: wrap; padding: 12px 16px; }
-  main { padding: 20px 16px; }
-  footer { padding: 0 16px 24px; }
-  .sheet { padding: 20px 16px 32px; }
-  .tile { padding: 14px; }
+@media (pointer: coarse) {
+  nav a, .back { display: inline-flex; align-items: center; min-height: 44px; }
+  .check { min-height: 44px; }
+  .check input { width: 26px; height: 26px; }
+  .switch button { min-height: 44px; }
+}
+/* Phone: both eyes stay next to the person, the buttons are under the thumb */
+@media (max-width: 640px) {
+  .top { flex-wrap: wrap; gap: 4px 16px; padding: 10px 16px; }
+  nav { gap: 14px; width: 100%; white-space: nowrap; font-size: 15px; }
+  nav button { margin-left: auto; padding: 8px 12px; min-height: 40px; }
+  main { padding: 16px 16px calc(100px + env(safe-area-inset-bottom)); }
+  footer { padding: 0 16px calc(100px + env(safe-area-inset-bottom)); }
   h1 { font-size: 26px; }
-  .route li { font-size: 14px; }
+  .head { margin-bottom: 14px; gap: 8px; flex-wrap: nowrap; align-items: start; }
+  .head > div + div { flex-direction: column; align-items: end; flex: none; }
+  .filters { flex-wrap: nowrap; overflow-x: auto; margin: 0 -16px 14px; padding: 3px 16px; }
+  .filters button { flex: none; }
+  .step-now { display: block; font-weight: 600; margin-bottom: 6px; }
+  .route { gap: 4px; }
+  .route li { padding: 0; }
+  .route li > * { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .next { margin-bottom: 16px; padding: 12px 16px; }
+  .actions:not(:empty) { position: fixed; z-index: 2; left: 0; right: 0; bottom: 0; padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); background: #fff; border-top: 1px solid var(--line); align-items: center; }
+  .next .actions > * { flex: 1; min-height: 50px; padding: 8px 10px; }
+  .actions span { display: grid; place-items: center; color: var(--muted); }
+  .map { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; }
+  .side { display: contents; }
+  .person { grid-column: 3 / 5; grid-row: 1; align-self: center; }
+  .tile { grid-column: span 3; min-height: 92px; padding: 12px 14px; }
+  .tile strong { font-size: 19px; }
+  .tile.empty-tile strong { font-size: 16px; }
+  .tile.eye-tile { grid-column: 1 / 3; grid-row: 1; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 8px; padding: 10px; }
+  .tile[data-key=OS] { grid-column: 5 / 7; }
+  .eye-tile span { font-size: 14px; line-height: 1.3; }
+  .wires path:not(.eye) { display: none; }
+  .sheet { padding: 16px 16px calc(24px + env(safe-area-inset-bottom)); gap: 16px; }
+  .sheet > button, .sheet form > button { width: 100%; min-height: 50px; }
+  .lab > div { grid-template-columns: minmax(0, 1fr); gap: 10px; }
 }
