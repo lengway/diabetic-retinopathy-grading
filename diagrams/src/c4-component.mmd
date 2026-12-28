@@ -1,24 +1,26 @@
 flowchart LR
   W["Web page"]
   subgraph API["API service (src/dr_assistant)"]
-    R["<b>api.py</b><br/>Routes, request_id,<br/>error answers, log"]
-    V["<b>validation.py</b><br/>Size, signature,<br/>pixel limit, decoding"]
-    G["<b>model.py: Grader</b><br/>Loads the bundle,<br/>builds the answer"]
-    P["<b>preprocessing.py</b><br/>Crop, pad, resize,<br/>normalise"]
-    N["<b>CNN + Grad-CAM</b><br/>EfficientNet-B0"]
-    M["<b>metrics.py</b><br/>Softmax with temperature,<br/>score p2+p3+p4"]
+    R["<b>api.py</b><br/>Pages, errors, log,<br/>check of one photo"]
+    AC["<b>access.py</b><br/>QR code, sessions,<br/>roles"]
+    PT["<b>patients.py</b><br/>Requests for patients"]
+    RT["<b>route.py</b><br/>Rules: next step"]
+    RK["<b>risk.py</b><br/>Diabetes risk"]
+    RD["<b>reading.py</b><br/>Numbers from<br/>a lab sheet"]
+    V["<b>validation.py</b><br/>Size, signature,<br/>pixels, decoding"]
+    RC["<b>retina_check.py</b><br/>Is it a retina"]
+    G["<b>model.py: Grader</b><br/>EfficientNet-B0, Grad-CAM,<br/>preprocessing.py, metrics.py"]
+    ST["<b>storage.py</b><br/>SQLite"]
   end
-  B[("Model bundle")]
-  subgraph OFF["Offline pipeline"]
-    X["<b>data.py, train.py,<br/>evaluate.py</b>"]
-  end
-  W -->|"file"| R
-  R -->|"bytes"| V
-  R -->|"RGB image"| G
-  G --> P
-  G --> N
-  G --> M
-  B --> G
-  X -->|"same code"| P
-  X -->|"same code"| M
-  X --> B
+  M["mac_reader<br/>(Swift)"]
+  DB[("Patient cards")]
+  W --> R
+  R -->|"every request"| AC
+  R --> PT
+  PT --> RT
+  PT --> RK
+  PT --> RD --> M
+  PT --> V
+  R --> V
+  V --> RC --> G
+  PT --> ST --> DB

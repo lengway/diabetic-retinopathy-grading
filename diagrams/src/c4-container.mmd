@@ -1,14 +1,18 @@
 flowchart LR
-  U["<b>User</b><br/>[Person]"]
-  subgraph SYS["DR Grading Assistant"]
-    W["<b>Web page</b><br/>[HTML, JavaScript]<br/>Upload form, states, result"]
-    API["<b>API service</b><br/>[Python, FastAPI, PyTorch]<br/>Checks the file, runs the model,<br/>returns JSON"]
-    B[("<b>Model bundle</b><br/>[Files: weights.pt, bundle.json]<br/>Weights, temperature, threshold,<br/>versions, checksum")]
-    T["<b>Training pipeline</b><br/>[Python scripts, offline]<br/>data, train, evaluate"]
-    D[("<b>Local data</b><br/>[ZIP, PNG cache, CSV]<br/>Never in Git, never in the service")]
+  U["<b>Nurse, laboratory,<br/>photo room, doctor</b><br/>[Person]<br/>Computer, phone or tablet"]
+  subgraph SYS["DR Grading Assistant, one computer"]
+    W["<b>Web page</b><br/>[HTML, JavaScript]<br/>Patients, person diagram,<br/>photo of a lab sheet"]
+    API["<b>API service</b><br/>[Python, FastAPI, PyTorch]<br/>Route of the patient, models,<br/>access with a QR code"]
+    DB[("<b>Patient cards</b><br/>[SQLite file]<br/>Codes without names,<br/>photos of the eyes")]
+    B[("<b>Model files</b><br/>[weights.pt, bundle.json,<br/>risk.json, retina_check.pt]")]
+    R["<b>Text reader</b><br/>[Swift, Apple Vision, offline]<br/>Text and positions<br/>on a lab sheet"]
+    T["<b>Training scripts</b><br/>[Python, offline]"]
+    D[("<b>Local data</b><br/>[APTOS 2019, NHANES]<br/>Never in Git,<br/>never in the service")]
   end
   U -->|"HTTP"| W
-  W -->|"POST /api/v1/predict<br/>multipart"| API
-  API -->|"reads at start,<br/>checks SHA-256"| B
+  W -->|"JSON, photos"| API
+  API -->|"reads, writes,<br/>deletes"| DB
+  API -->|"reads at start"| B
+  API -->|"photo or PDF,<br/>nothing is stored"| R
   T -->|"writes"| B
   T -->|"reads"| D

@@ -1,0 +1,23 @@
+sequenceDiagram
+  actor U as Nurse or laboratory
+  participant W as Web page (phone)
+  participant A as patients.py
+  participant R as reading.py
+  participant M as mac_reader
+  U->>W: Add photo
+  W->>W: make the photo smaller
+  W->>A: POST /read-photo
+  A->>R: checked image
+  R->>M: image
+  M-->>R: text and positions, three readings
+  R->>R: find known tests, compare readings, check limits
+  alt photo is blurred
+    R-->>W: no numbers, ask for another photo
+  else numbers are found
+    R-->>W: numbers, unsure fields are empty, warnings
+    U->>W: compare with the photo, correct, confirm
+    W->>A: POST /lab-sheet (only numbers and the date)
+    A->>A: save, find the next step
+    A-->>W: patient card
+  end
+  Note over A,M: The photo is not stored
