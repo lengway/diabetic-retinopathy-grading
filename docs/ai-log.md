@@ -25,6 +25,7 @@ Owner: Roman Vladimirovich Kutbeyev. Decisions on topic, scope, method and techn
 | 2026-12-26 | Claude Code | "Make the interface a bit nicer" | New layout of `src/dr_assistant/static/index.html`; API and model not changed | 29 tests; result, flag, error, keyboard focus and 375 px states checked in a browser |
 | 2026-12-26 | Claude Code | "Diabetes risk from tabular data, a patient card, both eyes on one diagram with details by click"; "put everything into the plan" | Version 1.1 of `requirements.md`, `backlog.md`, `risk-register.md`, `sprint-plan.md` | PA3 and PA4 briefs read; hours recalculated; the overrun of the plan is written openly |
 | 2026-12-26 | Claude Code | "Start sprint 4": error analysis, midterm report draft, demo script | `scripts/error_analysis.py`, `docs/results/error_analysis.json` | Run on the tune part only; the shape hint checked in three ways |
+| 2026-12-28 | Claude Code | "Do it so that I can submit" (midterm) | Check for images below 224 pixels in `validation.py`, 3 tests, final midterm report, practice answers | 32 tests; four demo files checked in a browser |
 
 The student's own code walk-through is planned as PB-09 and is not done yet.
 

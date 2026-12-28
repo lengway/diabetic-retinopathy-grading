@@ -11,7 +11,7 @@ Done: one user uploads one colour fundus image. The system checks it and returns
 | ID | Priority | Requirement | Acceptance criterion | Tests | Status |
 | --- | --- | --- | --- | --- | --- |
 | FR-01 | Must | The user uploads one JPG or PNG image, up to 20 MiB. | Valid RGB, greyscale and transparent images give status 200. A file of 20 MiB + 1 byte is rejected. | T01, T03 | Done |
-| FR-02 | Must | The system checks the file before the model runs. | Empty or broken file: 422. Other format: 415. More than 20 MiB or 40 million pixels: 413. The model is not called. | T02, T03 | Done |
+| FR-02 | Must | The system checks the file before the model runs. | Empty or broken file, or a side below 224 pixels: 422. Other format: 415. More than 20 MiB or 40 million pixels: 413. The model is not called. | T02, T03 | Done |
 | FR-03 | Must | The system gives an ICDR grade from 0 to 4. | Five finite probabilities from 0 to 1, sum 1 within 0.00001. The grade is the class with the highest probability. | T01, T04 | Done |
 | FR-04 | Must | The system gives a binary flag for DR grade 2 or higher. | Score = p2 + p3 + p4. The flag is on when score >= threshold. The response contains the score and the threshold. | T01, T05 | Done |
 | FR-05 | Must | The system explains its confidence. | The page shows the highest probability, the calibration status and the text that it is a model estimate. | T01, M01 | Done |
@@ -47,7 +47,7 @@ Done: one user uploads one colour fundus image. The system checks it and returns
 | --- | --- | --- | --- |
 | T01 | Valid PNG, JPG, greyscale and transparent image | FR-01, FR-03, FR-04, FR-05, FR-09 | Automatic |
 | T02 | Empty file, text file, GIF, cut PNG, broken JPG | FR-02, NFR-08 | Automatic |
-| T03 | 20 MiB and 20 MiB + 1 byte, more than 40 million pixels, file name with ../ | FR-01, FR-02, NFR-08 | Automatic |
+| T03 | 20 MiB and 20 MiB + 1 byte, more than 40 million pixels, sides of 223 and 224 pixels, file name with ../ | FR-01, FR-02, NFR-08 | Automatic |
 | T04 | Softmax with very large numbers | FR-03 | Automatic |
 | T05 | Score below, equal to and above the threshold | FR-04 | Automatic |
 | T06 | No model, changed weights, internal error | FR-09, NFR-03 | Automatic |

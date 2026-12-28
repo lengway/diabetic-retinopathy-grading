@@ -13,7 +13,7 @@ Version 1.1, 26 December 2026. Hours are three-point estimates of manual work: E
 | PB-07 | API contract, versions, error answers | Must | FR-09, NFR-03 | 3 | 4 | 6 | 4.2 | 3 | Done |
 | PB-08 | Web page with four states | Must | FR-07, FR-08 | 3 | 4 | 6 | 4.2 | 3 | Done |
 | PB-09 | Walk through all code and explain it without AI | Must | All | 4 | 6 | 8 | 6.0 | 4 | Open |
-| PB-10 | Midterm demo script and progress report | Must | FR-01 to FR-09 | 4 | 6 | 8 | 6.0 | 4 | Open |
+| PB-10 | Midterm demo script and progress report | Must | FR-01 to FR-09 | 4 | 6 | 8 | 6.0 | 4 | Done |
 | PB-11 | Error analysis by grade, check of the black-border problem | Must | NFR-06, FR-06 | 2 | 3 | 5 | 3.2 | 4 | Done |
 | PB-12 | Better model: pretraining on EyePACS, 512 px, loss for rare grades | Must | NFR-06 | 5 | 9 | 16 | 9.5 | 7 | Open |
 | PB-29 | Better preprocessing: same round mask, contrast correction, train again | Must | NFR-06, FR-06 | 2 | 3 | 5 | 3.2 | 5 | Open |

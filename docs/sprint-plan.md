@@ -26,4 +26,4 @@ Sprints 4 to 10 need 117.3 hours. The course gives about 15 hours per week, 105 
 - Moved: Docker (PB-16) and small checks (PB-17) to sprint 9, the pilot (PB-20) to sprint 8, clean setup (PB-24) to sprint 10.
 - Only if time remains: ResNet50 (PB-13), one report per run (PB-14), Messidor-2 (PB-23).
 
-Hours in sprint 3 are estimates of manual work. AI tools wrote a large part of the first code, so the walk-through PB-09 is in sprint 4. Real hours were not recorded before 26 December 2026, from sprint 4 they are recorded for each item.
+Hours in sprint 3 are estimates of manual work. AI tools wrote a large part of the first code, so the walk-through PB-09 is in sprint 4. Real hours are not recorded yet, so progress is measured by finished items and their estimates.
