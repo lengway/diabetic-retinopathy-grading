@@ -73,6 +73,16 @@ def test_t03_pixel_limit(client, no_inference):
     assert send(client, buffer.getvalue()).status_code == 413
 
 
+@pytest.mark.parametrize("size", [(223, 640), (640, 223)])
+def test_t03_too_small(client, no_inference, size):
+    response = send(client, fundus(size=size))
+    assert response.status_code == 422 and response.json()["error"]["code"] == "image_too_small"
+
+
+def test_t03_smallest_allowed_size(client):
+    assert send(client, fundus(size=(224, 224))).status_code == 200
+
+
 def test_t03_file_name_is_not_a_path(client):
     assert send(client, fundus(), "../../etc/passwd.png").status_code == 200
 

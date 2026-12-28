@@ -20,4 +20,4 @@ PyTorch with timm.
 
 ## Consequences
 
-The proof of concept trained on MPS without changes in the code. Versions are fixed in requirements.txt. The price is a heavy Docker image in sprint 6.
+The proof of concept trained on MPS without changes in the code. Versions are fixed in requirements.txt. The price is a heavy Docker image in sprint 9.
