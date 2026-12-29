@@ -1,0 +1,9 @@
+{
+  "threshold": 0.5,
+  "retina_photos": 1000,
+  "retina_lowest": 0.641,
+  "retina_rejected": 0,
+  "other_pictures": 198,
+  "other_highest": 0.394,
+  "other_accepted": 0
+}

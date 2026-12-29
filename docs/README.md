@@ -1,6 +1,6 @@
 # Documentation
 
-## PA2: plan, requirements and design (26 December 2026)
+## Current plan, requirements and design (version 1.2, 28 December 2026)
 
 | Part | File |
 |---|---|
@@ -9,7 +9,7 @@
 | Risk register | [risk-register.md](risk-register.md) |
 | Architecture and ADRs | [architecture.md](architecture.md), [adr/](adr/) |
 | Standards and national requirements | [standards.md](standards.md) |
-| Evaluation protocol and first results | [evaluation-protocol.md](evaluation-protocol.md), [results/](results/README.md) |
+| Evaluation protocols and results | [evaluation-protocol.md](evaluation-protocol.md), [risk-protocol.md](risk-protocol.md), [results/](results/README.md) |
 | AI use log | [ai-log.md](ai-log.md) |
 
 # Probationary Period Documentation

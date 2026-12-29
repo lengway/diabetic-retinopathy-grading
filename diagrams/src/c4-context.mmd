@@ -1,12 +1,14 @@
 flowchart LR
-  U["<b>Primary-care doctor / screening operator</b><br/>[Person]<br/>Uploads one image, reads the result"]
-  O["<b>Ophthalmologist</b><br/>[Person]<br/>Checks the grade and the heatmap"]
-  A["<b>Project author</b><br/>[Person]<br/>Trains and releases the model"]
-  S["<b>DR Grading Assistant</b><br/>[Software system]<br/>Grades one fundus image, 0 to 4,<br/>with confidence and heatmap"]
-  K["<b>APTOS 2019 on Kaggle</b><br/>[External system]<br/>Labelled images for training"]
+  N["<b>Nurse, laboratory, photo room</b><br/>[Person]<br/>Enter measurements, lab sheets<br/>and photos of the eyes"]
+  O["<b>Doctor</b><br/>[Person]<br/>Checks the grades,<br/>makes the decision"]
+  A["<b>Project author</b><br/>[Person]<br/>Trains and releases the models"]
+  S["<b>DR Grading Assistant</b><br/>[Software system]<br/>Leads a patient through a visit:<br/>diabetes risk, lab results,<br/>grade of both eyes 0 to 4"]
+  K["<b>APTOS 2019 on Kaggle</b><br/>[External system]<br/>Labelled photos of the retina"]
+  H["<b>NHANES, CDC</b><br/>[External system]<br/>Survey data for the diabetes risk"]
   E["<b>IDRiD, Messidor-2</b><br/>[External system]<br/>Images for external testing only"]
-  U -->|"image, HTTP"| S
-  S -->|"grade, flag, heatmap"| O
-  A -->|"model bundle"| S
+  N -->|"computer, phone, tablet"| S
+  S -->|"next step, risk, grades, heatmaps"| O
+  A -->|"model files"| S
   K -->|"download, offline"| A
-  E -.->|"planned, sprints 8–9"| A
+  H -->|"download, offline"| A
+  E -.->|"planned, sprints 7–8"| A

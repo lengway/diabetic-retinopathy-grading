@@ -1,0 +1,163 @@
+{
+  "model_version": "risk-lr-526f2358",
+  "train_people": {
+    "all": 15560,
+    "adults, not pregnant": 9145,
+    "no diagnosed diabetes": 7723,
+    "HbA1c measured": 6743,
+    "all inputs known": 5944
+  },
+  "test_people": {
+    "all": 11933,
+    "adults, not pregnant": 7768,
+    "no diagnosed diabetes": 6695,
+    "HbA1c measured": 4911,
+    "all inputs known": 4614
+  },
+  "cv_auroc": {
+    "logistic": 0.7345,
+    "boosting": 0.703,
+    "age_only": 0.6988
+  },
+  "threshold": 0.2997,
+  "test": {
+    "n": 4614,
+    "positive": 0.313,
+    "auroc": 0.731,
+    "sensitivity": 0.861,
+    "specificity": 0.473,
+    "sent_to_blood_test": 0.632
+  },
+  "ci95": {
+    "auroc": [
+      0.717,
+      0.746
+    ],
+    "auroc_minus_age_only": [
+      0.033,
+      0.054
+    ],
+    "sensitivity": [
+      0.843,
+      0.88
+    ],
+    "specificity": [
+      0.455,
+      0.49
+    ]
+  },
+  "age_only_auroc": 0.687,
+  "brier": 0.191,
+  "brier_constant": 0.217,
+  "calibration": [
+    {
+      "predicted": 0.095,
+      "real": 0.054
+    },
+    {
+      "predicted": 0.157,
+      "real": 0.093
+    },
+    {
+      "predicted": 0.218,
+      "real": 0.143
+    },
+    {
+      "predicted": 0.288,
+      "real": 0.232
+    },
+    {
+      "predicted": 0.353,
+      "real": 0.293
+    },
+    {
+      "predicted": 0.415,
+      "real": 0.343
+    },
+    {
+      "predicted": 0.478,
+      "real": 0.434
+    },
+    {
+      "predicted": 0.538,
+      "real": 0.449
+    },
+    {
+      "predicted": 0.602,
+      "real": 0.505
+    },
+    {
+      "predicted": 0.704,
+      "real": 0.584
+    }
+  ],
+  "weighted_auroc": 0.742,
+  "hba1c_6_5": {
+    "n": 4614,
+    "positive": 0.03,
+    "auroc": 0.74,
+    "sensitivity": 0.935,
+    "specificity": 0.378,
+    "sent_to_blood_test": 0.632
+  },
+  "groups": {
+    "women": {
+      "n": 2544,
+      "positive": 0.307,
+      "auroc": 0.749,
+      "sensitivity": 0.862,
+      "specificity": 0.514,
+      "sent_to_blood_test": 0.602
+    },
+    "men": {
+      "n": 2070,
+      "positive": 0.319,
+      "auroc": 0.711,
+      "sensitivity": 0.859,
+      "specificity": 0.422,
+      "sent_to_blood_test": 0.668
+    },
+    "age 20-39": {
+      "n": 1290,
+      "positive": 0.116,
+      "auroc": 0.691,
+      "sensitivity": 0.32,
+      "specificity": 0.897,
+      "sent_to_blood_test": 0.128
+    },
+    "age 40-59": {
+      "n": 1358,
+      "positive": 0.309,
+      "auroc": 0.692,
+      "sensitivity": 0.783,
+      "specificity": 0.473,
+      "sent_to_blood_test": 0.606
+    },
+    "age 60+": {
+      "n": 1966,
+      "positive": 0.445,
+      "auroc": 0.617,
+      "sensitivity": 0.991,
+      "specificity": 0.029,
+      "sent_to_blood_test": 0.98
+    },
+    "asian": {
+      "n": 258,
+      "positive": 0.349,
+      "auroc": 0.771,
+      "sensitivity": 0.689,
+      "specificity": 0.696,
+      "sent_to_blood_test": 0.438
+    }
+  },
+  "effect_of_one_sd": {
+    "age": 0.751,
+    "female": -0.099,
+    "bmi": 0.435,
+    "waist": 0.021,
+    "systolic": 0.024,
+    "diastolic": 0.138,
+    "bp_medicine": 0.093,
+    "smoker": 0.086
+  }
+}

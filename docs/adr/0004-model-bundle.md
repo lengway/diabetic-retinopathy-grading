@@ -1,6 +1,6 @@
 # ADR-0004: Model bundle with checksum, no database
 
-Status: Accepted, 26 Dec 2026
+Status: Accepted, 26 Dec 2026. The part about storage is replaced by ADR-0005
 
 ## Context
 
